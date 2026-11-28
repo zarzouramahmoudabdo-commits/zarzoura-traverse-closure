@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><g transform="translate(512 512) scale(.8) translate(-512 -512)">
+<polygon points="530,215 805,425 700,770 345,780 225,440" fill="none" stroke="#ff8a80" stroke-width="16" stroke-dasharray="34 22" stroke-linejoin="round"/>
+<polygon points="512,230 790,430 690,760 334,760 234,430" fill="none" stroke="#fff" stroke-width="34" stroke-linejoin="round"/>
+<g fill="#ffca28"><circle cx="790" cy="430" r="44"/><circle cx="690" cy="760" r="44"/><circle cx="334" cy="760" r="44"/><circle cx="234" cy="430" r="44"/></g>
+<polygon points="512,140 598,285 426,285" fill="#fff" stroke="#0b3d91" stroke-width="10" stroke-linejoin="round"/></g></svg>

@@ -1,0 +1,10 @@
+body{padding-top:0!important}
+.top{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0b3d91,#1e88e5);color:#fff;margin:0 -10px 6px;padding:calc(env(safe-area-inset-top) + 12px) 14px 14px;border-radius:0 0 20px 20px;box-shadow:0 4px 14px #0004}
+.top img{width:48px;height:48px;border-radius:12px;box-shadow:0 2px 6px #0006}
+.top b{display:block;font-size:19px;letter-spacing:.3px}.top span{font-size:12px;opacity:.9}
+.card{border-radius:14px;box-shadow:0 1px 5px #0001}
+button{border-radius:10px;font-weight:bold}button:active{transform:scale(.97)}
+#run{background:linear-gradient(135deg,#0b3d91,#1e88e5);font-size:16px;box-shadow:0 3px 10px #1565c055}
+.tabs button.on{box-shadow:0 2px 8px #1565c066}
+th{background:#1565c022}
+summary{cursor:pointer;font-weight:bold}
