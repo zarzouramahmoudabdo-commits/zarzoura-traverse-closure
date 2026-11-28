@@ -1,18 +1,12 @@
 {
-  "name": "traverse-pro",
+  "name": "zarzoura-traverse-closure",
   "version": "1.0.0",
-  "description": "Professional Surveying Traverse Adjustment",
   "private": true,
-  "scripts": {
-    "build": "echo Traverse Pro ready",
-    "android:add": "cap add android",
-    "android:sync": "cap sync android"
-  },
   "dependencies": {
-    "@capacitor/core": "^7.4.3"
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.3",
-    "@capacitor/android": "^7.4.3"
+    "@capacitor/cli": "^6.2.0"
   }
 }
