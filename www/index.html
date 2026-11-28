@@ -3,289 +3,102 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10243a">
 <title>Traverse Pro</title>
 <style>
-:root{
-  --bg:#091522;
-  --panel:#12263b;
-  --panel2:#19334c;
-  --line:#29445d;
-  --gold:#e4b65b;
-  --text:#edf4fa;
-  --muted:#9eb1c4;
-  --green:#35c58a;
-  --red:#ff7777;
-}
+:root{--bg:#f4f6f8;--c:#fff;--t:#1b1f23;--p:#1565c0;--b:#d0d7de}
+@media(prefers-color-scheme:dark){:root{--bg:#12161a;--c:#1c2228;--t:#e6edf3;--p:#4c9aff;--b:#30363d}}
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,Tahoma,sans-serif;
-}
-header{
-  padding:23px 18px;
-  background:linear-gradient(135deg,#102b45,#091522);
-  border-bottom:1px solid var(--line);
-}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{
-  width:48px;height:48px;border-radius:14px;
-  background:var(--gold);color:#14283b;
-  display:grid;place-items:center;
-  font-size:25px;font-weight:bold;
-}
-h1{font-size:22px;margin:0}
-.subtitle{color:var(--muted);font-size:12px;margin-top:6px}
-main{padding:16px;max-width:850px;margin:auto}
-.section-title{font-size:16px;margin:20px 0 12px;color:var(--gold)}
-.card{
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:15px;
-  padding:15px;
-  margin-bottom:13px;
-}
-label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}
-input,select{
-  width:100%;padding:12px;
-  background:#091a2b;color:white;
-  border:1px solid var(--line);
-  border-radius:9px;font-size:15px;
-  outline:none;
-}
-input:focus,select:focus{border-color:var(--gold)}
-.field{margin-bottom:13px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button{
-  border:0;border-radius:10px;padding:13px;
-  font-size:14px;font-weight:bold;cursor:pointer;
-}
-.primary{background:var(--gold);color:#14283b;width:100%}
-.secondary{background:var(--panel2);color:var(--text)}
-.station{
-  border:1px solid var(--line);
-  padding:12px;border-radius:12px;margin:10px 0;
-}
-.station h3{font-size:14px;margin:0 0 12px;color:var(--gold)}
-.station-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.results{display:none}
-.metric{
-  background:#091a2b;border-radius:10px;padding:12px;
-  margin-bottom:9px;
-}
-.metric small{display:block;color:var(--muted);margin-bottom:6px}
-.metric strong{font-size:18px;overflow-wrap:anywhere}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:12px;direction:ltr}
-th,td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
-th{color:var(--gold)}
-.good{color:var(--green)}
-.bad{color:var(--red)}
-.error{color:var(--red);font-size:13px;margin:10px 0}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
-.hidden{display:none}
-@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}}
+body{margin:0;background:var(--bg);color:var(--t);font:15px Tahoma,Arial,sans-serif;padding:calc(env(safe-area-inset-top) + 6px) 10px 40px}
+h1{font-size:18px;margin:10px 0}
+.card{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:10px;margin:10px 0}
+input,select,button{font:inherit;padding:8px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t);width:100%}
+button{background:var(--p);color:#fff;border:0}
+button.s,.tabs button:not(.on){background:var(--c);color:var(--t);border:1px solid var(--b)}
+.g{display:grid;gap:6px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}
+.tabs{display:flex;gap:6px}.tabs button{flex:1}
+table{border-collapse:collapse;width:100%;font-size:12px}
+td,th{border:1px solid var(--b);padding:3px;text-align:center;white-space:nowrap}
+td input{padding:5px;min-width:80px;direction:ltr;text-align:center}
+.w{overflow-x:auto}.ok{color:#2e7d32}.bad{color:#c62828}label,.h{font-size:12px;opacity:.8}a{color:var(--p)}
 </style>
 </head>
 <body>
-<header>
- <div class="brand">
-  <div class="logo">TP</div>
-  <div>
-   <h1>TRAVERSE PRO</h1>
-   <div class="subtitle">Professional Surveying & Traverse Adjustment</div>
-  </div>
- </div>
-</header>
-
-<main>
- <div class="section-title">إعدادات الترافيرس | Traverse Setup</div>
-
- <div class="card">
-  <div class="field">
-   <label>نوع الترافيرس | Traverse Type</label>
-   <select id="type" onchange="renderStations()">
-    <option value="loop">Closed Traverse</option>
-    <option value="connecting">Connecting Traverse</option>
-    <option value="open">Open Traverse</option>
-   </select>
-  </div>
-  <div class="field">
-   <label>عدد الأضلاع | Number of Legs</label>
-   <input id="count" type="number" min="2" max="50" value="4">
-  </div>
-  <button class="secondary" onclick="renderStations()">تحديث المحطات | Update Stations</button>
- </div>
-
- <div class="section-title">بيانات نقطة البداية | Start Point</div>
- <div class="card">
-  <div class="grid">
-   <div class="field">
-    <label>Easting (E)</label>
-    <input id="startE" type="number" value="1000">
-   </div>
-   <div class="field">
-    <label>Northing (N)</label>
-    <input id="startN" type="number" value="1000">
-   </div>
-  </div>
-  <div class="field">
-   <label>Starting Azimuth (DDD.MMSS)</label>
-   <input id="azStart" value="90.0000">
-  </div>
-  <div class="field">
-   <label>Angle Format</label>
-   <select id="angleFormat">
-    <option value="dms">DDD.MMSS</option>
-    <option value="deg">Decimal Degrees</option>
-   </select>
-  </div>
- </div>
-
- <div id="endCard" class="card hidden">
-  <div class="section-title">نقطة النهاية | End Point</div>
-  <div class="grid">
-   <div class="field">
-    <label>End Easting</label>
-    <input id="endE" type="number" value="1200">
-   </div>
-   <div class="field">
-    <label>End Northing</label>
-    <input id="endN" type="number" value="1200">
-   </div>
-  </div>
-  <div class="field">
-   <label>End Azimuth (Connecting Only)</label>
-   <input id="azEnd" value="90.0000">
-  </div>
- </div>
-
- <div class="section-title">بيانات المحطات والأضلاع | Stations & Legs</div>
- <div id="stations"></div>
-
- <div class="card">
-  <div class="section-title">دقة الأجهزة | Instrument Precision</div>
-  <div class="grid">
-   <div class="field">
-    <label>Angle Sigma (Seconds)</label>
-    <input id="angSec" type="number" value="5" step="0.1">
-   </div>
-   <div class="field">
-    <label>Distance Sigma (mm)</label>
-    <input id="distMm" type="number" value="3" step="0.1">
-   </div>
-   <div class="field">
-    <label>Distance PPM</label>
-    <input id="distPpm" type="number" value="2" step="0.1">
-   </div>
-   <div class="field">
-    <label>Angular Tolerance K</label>
-    <input id="tolK" type="number" value="10" step="0.1">
-   </div>
-  </div>
- </div>
-
- <button class="primary" onclick="calculate()">CALCULATE TRAVERSE</button>
- <div id="error" class="error"></div>
-
- <div id="results" class="results">
-  <div class="section-title">نتائج الحساب | Adjustment Results</div>
-  <div id="summary" class="card"></div>
-
-  <div class="section-title">Bowditch Coordinates</div>
-  <div class="card table-wrap">
-   <table><thead><tr><th>Station</th><th>Easting</th><th>Northing</th></tr></thead><tbody id="bowTable"></tbody></table>
-  </div>
-
-  <div class="section-title">Least Squares Coordinates</div>
-  <div class="card table-wrap">
-   <table><thead><tr><th>Station</th><th>Easting</th><th>Northing</th><th>σE mm</th><th>σN mm</th></tr></thead><tbody id="lsTable"></tbody></table>
-  </div>
-
-  <div class="section-title">Comparison | المقارنة</div>
-  <div class="card table-wrap">
-   <table><thead><tr><th>Station</th><th>dE mm</th><th>dN mm</th><th>Total mm</th></tr></thead><tbody id="compareTable"></tbody></table>
-  </div>
-
-  <button class="secondary" onclick="window.print()">Print Report / حفظ PDF</button>
- </div>
-</main>
-
-<footer>TRAVERSE PRO · Surveying Engineering Tools</footer>
-
+<h1>🧭 Traverse Pro — تقفيل الثوابت بالإحداثيات</h1>
+<div class="h"><a href="angles.html">إدخال زوايا وأطوال بدل الإحداثيات ←</a></div>
+<div class="card"><div class="tabs" id="tabs"><button data-t="loop">مقفول</button><button data-t="connecting">مربوط بين نقطتين</button></div>
+<div class="h" id="hint" style="margin-top:6px"></div></div>
+<div class="card" id="endc"><b>النقطة النهائية المعلومة</b>
+<div class="g g3"><div><label>E</label><input id="eE" type="number" step="any" inputmode="decimal"></div><div><label>N</label><input id="eN" type="number" step="any" inputmode="decimal"></div><div><label>Z (اختياري)</label><input id="eZ" type="number" step="any" inputmode="decimal"></div></div></div>
+<div class="card"><div class="w"><table id="rows"><thead><tr><th>#</th><th>النقطة</th><th>E</th><th>N</th><th>Z (اختياري)</th></tr></thead><tbody></tbody></table></div>
+<div class="g g3" style="margin-top:8px"><button class="s" id="add">+ نقطة</button><button class="s" id="del">− نقطة</button><button class="s" id="clr">مسح</button></div>
+<div class="g g2" style="margin-top:6px"><button class="s" id="smp">مثال جاهز</button><button class="s" onclick="document.getElementById('imp').click()">استيراد CSV</button></div>
+<input type="file" id="imp" accept=".csv,.txt" hidden>
+<select id="meth" style="margin-top:8px"><option value="bowditch">التوزيع: Bowditch (بنسبة الأطوال)</option><option value="rs">التوزيع: دوران + مقياس (للمربوط)</option></select>
+<button id="run" style="margin-top:8px;padding:12px">احسب</button></div>
+<div id="out"></div>
 <script src="engine.js"></script>
+<script src="report.js"></script>
+<script src="coord.js"></script>
 <script>
-const $=id=>document.getElementById(id);
-function val(id){return $(id).value}
-function renderStations(){
- const type=val('type'),m=Math.max(2,Math.min(50,Number(val('count'))||2));
- $('count').value=m;
- $('endCard').classList.toggle('hidden',type!=='connecting');
- const count=type==='loop'?m:m+1;
- let html='';
- for(let i=0;i<count;i++){
-  html+=`<div class="station">
-   <h3>Station ${i+1}</h3>
-   <div class="station-grid">
-    <div><label>Station Name</label><input id="name${i}" value="P${i+1}"></div>
-    <div><label>Angle (DDD.MMSS)</label><input id="angle${i}" value="${type==='loop'?'90.0000':'90.0000'}"></div>
-    ${i<m?`<div style="grid-column:1/-1"><label>Distance to next station (m)</label><input id="dist${i}" type="number" step="0.001" value="100"></div>`:''}
-   </div>
-  </div>`;
- }
- $('stations').innerHTML=html;
- $('results').style.display='none';
- $('error').textContent='';
+const $ = id => document.getElementById(id), tb = document.querySelector('#rows tbody');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const SAMPLES = {
+  loop: { rows: [['A',1000,1000,50],['B',1120.505,1010.2,50.412],['C',1180.302,1105.798,51.03],['D',1090.102,1190.399,50.775],['E',985.7,1120.896,50.301],['A',999.999,999.996,50.008]] },
+  connecting: { end: [790, 640, 100], rows: [['T1',500,500,100],['T2',560.002,540.003,100.215],['T3',640.002,560.003,100.51],['T4',699.999,619.999,100.32],['T5',790.006,640.008,100.006]] }
+};
+const HINTS = {
+  loop: 'اكتب النقاط بالترتيب. أول صف = النقطة الثابتة اللي بدأت بيها، وآخر صف = إحداثياتها لما رجعت لها (الإقفال). الخطأ بيتوزع على النقط اللي بينهم.',
+  connecting: 'أول صف = نقطة البداية المعلومة (ثابتة). آخر صف = إحداثيات آخر نقطة زي ما اتقاست، وإحداثياتها المعلومة تكتبها فوق.'
+};
+let type = 'loop', last = null;
+function addRow(n = '', e = '', nn = '', z = '') {
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td></td>' + [n, e, nn, z].map((v, i) => `<td><input value="${esc(v)}"${i ? ' type="number" step="any" inputmode="decimal"' : ''}></td>`).join('');
+  tb.appendChild(tr); num();
 }
-function calculate(){
- $('error').textContent='';
- try{
-  if(!window.TraverseEngine)throw Error('Engine not loaded');
-  const type=val('type'),m=Number(val('count'));
-  const count=type==='loop'?m:m+1;
-  const names=Array.from({length:count},(_,i)=>val('name'+i).trim());
-  const angles=Array.from({length:count},(_,i)=>val('angle'+i));
-  const dists=Array.from({length:m},(_,i)=>Number(val('dist'+i)));
-  if(names.some(x=>!x)||dists.some(x=>!Number.isFinite(x)||x<=0))throw Error('راجع أسماء المحطات والمسافات، يجب أن تكون المسافات أكبر من صفر');
-  const inp={
-   type,names,angles,dists,
-   azStart:val('azStart'),angleFormat:val('angleFormat'),
-   start:{E:Number(val('startE')),N:Number(val('startN'))},
-   sigma:{
-    angSec:Number(val('angSec')),distMm:Number(val('distMm')),
-    distPpm:Number(val('distPpm')),tolK:Number(val('tolK'))
-   }
-  };
-  if(type==='connecting'){
-   inp.end={E:Number(val('endE')),N:Number(val('endN'))};
-   inp.azEnd=val('azEnd');
-  }
-  const r=TraverseEngine.adjust(inp);
-  $('summary').innerHTML=`
-   <div class="metric"><small>Angular Misclosure</small><strong>${r.angular.misclosureSec.toFixed(2)}″</strong><div class="${r.angular.ok?'good':'bad'}">${r.angular.ok?'WITHIN TOLERANCE':'EXCEEDS TOLERANCE'} · Tolerance ${r.angular.toleranceSec.toFixed(2)}″</div></div>
-   <div class="metric"><small>Linear Misclosure</small><strong>${r.linear.misclosure.toFixed(4)} m</strong><div>Precision 1:${r.linear.ratio||'—'}</div></div>
-   <div class="metric"><small>Perimeter</small><strong>${r.perimeter.toFixed(3)} m</strong></div>
-   <div class="metric"><small>Least Squares Sigma 0</small><strong>${r.ls.sigma0===null?'—':r.ls.sigma0.toFixed(4)}</strong><div>Iterations: ${r.ls.iterations} · DOF: ${r.ls.dof}</div></div>`;
-  $('bowTable').innerHTML=r.bowditch.map(p=>`<tr><td>${escapeHTML(p.name)}</td><td>${p.E.toFixed(4)}</td><td>${p.N.toFixed(4)}</td></tr>`).join('');
-  $('lsTable').innerHTML=r.ls.stations.map(p=>`<tr><td>${escapeHTML(p.name)}</td><td>${p.E.toFixed(4)}</td><td>${p.N.toFixed(4)}</td><td>${p.sE_mm.toFixed(2)}</td><td>${p.sN_mm.toFixed(2)}</td></tr>`).join('');
-  $('compareTable').innerHTML=r.compare.map(p=>`<tr><td>${escapeHTML(p.name)}</td><td>${p.dE_mm.toFixed(2)}</td><td>${p.dN_mm.toFixed(2)}</td><td>${p.d_mm.toFixed(2)}</td></tr>`).join('');
-  $('results').style.display='block';
-  $('results').scrollIntoView({behavior:'smooth'});
- }catch(e){$('error').textContent=e.message||String(e);$('results').style.display='none'}
+function num() { [...tb.rows].forEach((tr, i) => tr.cells[0].textContent = i + 1); }
+function setType(t) {
+  type = t;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('endc').style.display = t === 'connecting' ? '' : 'none';
+  $('hint').textContent = HINTS[t];
+  $('meth').options[1].disabled = t !== 'connecting'; if (t !== 'connecting') $('meth').value = 'bowditch';
 }
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-renderStations();
+function load(t) {
+  const S = SAMPLES[t]; setType(t); tb.innerHTML = '';
+  if (S.end) { $('eE').value = S.end[0]; $('eN').value = S.end[1]; $('eZ').value = S.end[2]; }
+  S.rows.forEach(r => addRow(...r));
+}
+function collect() {
+  const rows = [...tb.rows].map(tr => { const v = [...tr.querySelectorAll('input')].map(i => i.value.trim()); return { name: v[0], E: v[1] === '' ? NaN : +v[1], N: v[2] === '' ? NaN : +v[2], Z: v[3] === '' ? NaN : +v[3] }; });
+  const inp = { type, method: $('meth').value, rows };
+  if (type === 'connecting') inp.end = { E: $('eE').value === '' ? NaN : +$('eE').value, N: $('eN').value === '' ? NaN : +$('eN').value, Z: $('eZ').value === '' ? NaN : +$('eZ').value };
+  return inp;
+}
+function dl(name, text, mime) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; a.click(); }
+function run() {
+  try { last = TraverseCoord.adjust(collect()); show(); }
+  catch (e) { $('out').innerHTML = '<div class="card bad">⚠ ' + esc(e.message) + '</div>'; }
+}
+function show() {
+  const p = last, l = p.meta.linear, z = p.hasZ, f = (x, d = 3) => x.toFixed(d);
+  let h = `<div class="card" style="line-height:1.9">الطريقة: <b>${p.meta.label}</b> — النقطة الأولى ثابتة<br>الخطأ الطولي: <b>${f(l.misclosure)} م</b> (E ${f(l.fE * 1000, 1)} مم ، N ${f(l.fN * 1000, 1)} مم)<br>الدقة: <b>1:${l.ratio}</b> — طول الترافيرس ${f(p.perimeter, 2)} م`;
+  if (z) h += `<br>خطأ المناسيب: <b>${f(p.fZmm, 1)} مم</b>`;
+  if (p.extra) h += `<br>تصحيح الأزيموث: ${f(p.extra.rotSec, 1)}″ — المقياس: ${f(p.extra.scalePpm, 1)} ppm`;
+  h += '</div><div class="card"><b>الإحداثيات قبل وبعد التعديل</b><div class="w"><table><tr><th>#</th><th>النقطة</th><th>E قبل</th><th>N قبل</th><th>E بعد</th><th>N بعد</th><th>ΔE مم</th><th>ΔN مم</th>' + (z ? '<th>Z قبل</th><th>Z بعد</th><th>ΔZ مم</th>' : '') + '</tr>' +
+    p.rows.map(r => `<tr${r.note === 'ثابتة' ? ' style="background:#fff8e133"' : ''}><td>${r.no}</td><td>${esc(r.name)}</td><td>${f(r.bE)}</td><td>${f(r.bN)}</td><td>${f(r.aE)}</td><td>${f(r.aN)}</td><td>${f(r.dE, 1)}</td><td>${f(r.dN, 1)}</td>` + (z ? `<td>${f(r.bZ)}</td><td>${f(r.aZ)}</td><td>${f(r.dZ, 1)}</td>` : '') + '</tr>').join('') + '</table></div></div>';
+  h += '<div class="card"><div class="w">' + TraverseReport.sheetSVG(p, 'لوحة تقفيل الثوابت').replace(/ width="\d+" height="\d+"/, ' style="width:100%;min-width:560px;height:auto"') + '</div><div class="g g2" style="margin-top:8px"><button class="s" onclick="dl(\'table.csv\',TraverseCoord.toCSV(last),\'text/csv\')">تصدير الجدول CSV</button><button class="s" onclick="dl(\'sheet.svg\',TraverseReport.sheetSVG(last,\'لوحة تقفيل الثوابت\'),\'image/svg+xml\')">حفظ اللوحة SVG</button></div></div>';
+  $('out').innerHTML = h;
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setType(b.dataset.t));
+$('add').onclick = () => addRow(); $('del').onclick = () => { if (tb.rows.length) { tb.deleteRow(-1); num(); } };
+$('clr').onclick = () => { tb.innerHTML = ''; $('out').innerHTML = ''; };
+$('smp').onclick = () => load(type); $('run').onclick = run;
+$('imp').onchange = async e => {
+  const rows = TraverseCoord.parseCSV(await e.target.files[0].text()); tb.innerHTML = '';
+  rows.forEach(r => addRow(r.name, r.E, r.N, isNaN(r.Z) ? '' : r.Z)); e.target.value = '';
+};
+load('loop');
 </script>
-<style>
-@media print{
- body{background:white;color:black}
- header,.section-title,button,#stations,.card:not(#summary){break-inside:avoid}
- .results{display:block!important}
- .card,.metric{background:white;color:black;border:1px solid #aaa}
- th{color:black}
-}
-</style>
 </body>
 </html>

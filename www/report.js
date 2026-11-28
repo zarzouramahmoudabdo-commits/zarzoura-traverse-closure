@@ -61,7 +61,7 @@
     // header
     const m = pack.meta, ang = m.angular, ln = m.linear;
     const head = `<text x="${W / 2}" y="28" text-anchor="middle" font-size="20" font-weight="bold">${esc(title || 'لوحة تقفيل الترافيرس')}</text>` +
-      `<text x="${W / 2}" y="52" text-anchor="middle" font-size="13" fill="#333">${m.type !== 'open' ? `الخطأ الزاوي ${ang.misclosureSec.toFixed(1)}″ — الخطأ الطولي ${ln.misclosure.toFixed(3)} م — الدقة 1:${ln.ratio} — طريقة: ${m.method === 'ls' ? 'المربعات الصغرى' : 'Bowditch'}` : 'ترافيرس مفتوح'}</text>` +
+      `<text x="${W / 2}" y="52" text-anchor="middle" font-size="13" fill="#333">${m.type !== 'open' ? `${ang ? 'الخطأ الزاوي ' + ang.misclosureSec.toFixed(1) + '″ — ' : ''}الخطأ الطولي ${ln.misclosure.toFixed(3)} م — الدقة 1:${ln.ratio} — طريقة: ${m.label || (m.method === 'ls' ? 'المربعات الصغرى' : 'Bowditch')}` : 'ترافيرس مفتوح'}</text>` +
       `<g font-size="12"><line x1="30" y1="75" x2="70" y2="75" stroke="#1565c0" stroke-width="2"/><text x="76" y="79">بعد التعديل</text>` +
       `<line x1="170" y1="75" x2="210" y2="75" stroke="#d32f2f" stroke-width="1.5" stroke-dasharray="6,4"/><text x="216" y="79">قبل التعديل${k > 1 ? ' (الفروق مكبّرة ×' + k + ')' : ''}</text>` +
       `<path d="M560,81 L574,81 L567,67 Z" fill="#1565c0"/><text x="580" y="79">نقطة ثابتة (لا تتغير)</text></g>`;

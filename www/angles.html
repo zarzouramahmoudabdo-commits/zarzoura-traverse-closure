@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Traverse Pro</title>
+<style>
+:root{--bg:#f4f6f8;--c:#fff;--t:#1b1f23;--p:#1565c0;--b:#d0d7de}
+@media(prefers-color-scheme:dark){:root{--bg:#12161a;--c:#1c2228;--t:#e6edf3;--p:#4c9aff;--b:#30363d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:15px Tahoma,Arial,sans-serif;padding:calc(env(safe-area-inset-top) + 6px) 10px 40px}
+h1{font-size:18px;margin:10px 0}
+.card{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:10px;margin:10px 0}
+input,select,button{font:inherit;padding:8px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t);width:100%}
+button{background:var(--p);color:#fff;border:0}
+button.s,.tabs button:not(.on){background:var(--c);color:var(--t);border:1px solid var(--b)}
+.g{display:grid;gap:6px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}
+.tabs{display:flex;gap:6px}.tabs button{flex:1}
+table{border-collapse:collapse;width:100%;font-size:12px}
+td,th{border:1px solid var(--b);padding:3px;text-align:center;white-space:nowrap}
+td input{padding:5px;min-width:70px;direction:ltr;text-align:center}
+.w{overflow-x:auto}.ok{color:#2e7d32}.bad{color:#c62828}label{font-size:12px;opacity:.8}
+</style>
+</head>
+<body>
+<h1>🧭 Traverse Pro — تقفيل الترافيرس</h1>
+<div class="card"><div class="tabs" id="tabs">
+<button data-t="loop">مقفول</button><button data-t="connecting">مربوط</button><button data-t="open">مفتوح</button></div></div>
+<div class="card g g2">
+<div><label>E نقطة البداية</label><input id="sE" type="number" step="any" inputmode="decimal"></div>
+<div><label>N نقطة البداية</label><input id="sN" type="number" step="any" inputmode="decimal"></div>
+<div style="grid-column:1/3"><label id="azl">أزيموث</label><input id="azS" inputmode="decimal" dir="ltr" placeholder="DDD.MMSS"></div>
+<div class="cn"><label>E نقطة النهاية</label><input id="eE" type="number" step="any" inputmode="decimal"></div>
+<div class="cn"><label>N نقطة النهاية</label><input id="eN" type="number" step="any" inputmode="decimal"></div>
+<div class="cn" style="grid-column:1/3"><label>أزيموث (آخر نقطة → اتجاه معلوم)</label><input id="azE" inputmode="decimal" dir="ltr" placeholder="DDD.MMSS"></div>
+</div>
+<div class="card"><div class="w"><table id="rows"><thead><tr><th>#</th><th>النقطة</th><th>الزاوية (DDD.MMSS)</th><th>المسافة للتالية</th></tr></thead><tbody></tbody></table></div>
+<div class="g g3" style="margin-top:8px"><button class="s" id="add">+ محطة</button><button class="s" id="del">− محطة</button><button class="s" id="clr">مسح</button></div>
+<div class="g g2" style="margin-top:6px"><button class="s" id="smp">مثال جاهز</button><button class="s" onclick="document.getElementById('imp').click()">استيراد CSV</button></div>
+<input type="file" id="imp" accept=".csv,.txt" hidden>
+<button id="run" style="margin-top:8px;padding:12px">احسب</button></div>
+<div id="out"></div>
+<script src="engine.js"></script>
+<script src="report.js"></script>
+<script>
+const $ = id => document.getElementById(id), tb = document.querySelector('#rows tbody');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const SAMPLES = {
+  loop: { s: [1000, 1000], az: '85.0942', rows: [['A','91.5418','120.936'],['B','126.5152','112.759'],['C','101.0821','123.666'],['D','103.1056','125.421'],['E','116.5427','121.743']] },
+  connecting: { s: [500, 500], az: '45.0000', e: [790, 640], azE: '33.4124', rows: [['T1','191.1839','72.114'],['T2','199.3916','82.464'],['T3','149.0216','84.847'],['T4','212.2812','92.198'],['T5','136.1306','']] },
+  open: { s: [500, 500], az: '45.0000', rows: [['T1','191.1839','72.114'],['T2','199.3916','82.464'],['T3','149.0216','84.847'],['T4','','']] }
+};
+let type = 'loop', last = null;
+
+function addRow(n = '', a = '', d = '') {
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td></td>' + [n, a, d].map((v, i) => `<td><input value="${esc(v)}"${i ? ' inputmode="decimal"' : ''}></td>`).join('');
+  tb.appendChild(tr); refresh();
+}
+function refresh() {
+  [...tb.rows].forEach((tr, i, all) => {
+    tr.cells[0].textContent = i + 1;
+    const ins = tr.querySelectorAll('input'), end = i === all.length - 1;
+    ins[1].disabled = end && type === 'open';
+    ins[2].disabled = end && type !== 'loop';
+  });
+}
+function setType(t) {
+  type = t;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  document.querySelectorAll('.cn').forEach(e => e.style.display = t === 'connecting' ? '' : 'none');
+  $('azl').textContent = t === 'loop' ? 'أزيموث أول ضلع (من النقطة 1 إلى 2)' : 'أزيموث خط الاتجاه المعلوم (RO → نقطة البداية)';
+  refresh();
+}
+function load(t) {
+  const S = SAMPLES[t]; setType(t); tb.innerHTML = '';
+  $('sE').value = S.s[0]; $('sN').value = S.s[1]; $('azS').value = S.az;
+  if (S.e) { $('eE').value = S.e[0]; $('eN').value = S.e[1]; $('azE').value = S.azE; }
+  S.rows.forEach(r => addRow(...r));
+}
+function collect() {
+  const R = [...tb.rows].map(tr => [...tr.querySelectorAll('input')].map(i => i.value.trim()));
+  if (R.length < (type === 'loop' ? 3 : 2)) throw new Error('عدد المحطات قليل');
+  const k = R.length - 1, inp = { type, start: { E: +$('sE').value, N: +$('sN').value }, azStart: $('azS').value.trim(), names: R.map((r, i) => r[0] || 'P' + (i + 1)) };
+  if (!$('sE').value || !$('sN').value || !inp.azStart) throw new Error('أدخل إحداثيات البداية والأزيموث');
+  if (type === 'loop') { inp.angles = R.map(r => r[1]); inp.dists = R.map(r => r[2]); }
+  else {
+    inp.angles = (type === 'open' ? R.slice(0, k) : R).map(r => r[1]); inp.dists = R.slice(0, k).map(r => r[2]);
+    if (type === 'connecting') {
+      if (!$('eE').value || !$('eN').value || !$('azE').value) throw new Error('أدخل بيانات نقطة النهاية');
+      inp.end = { E: +$('eE').value, N: +$('eN').value }; inp.azEnd = $('azE').value.trim();
+    }
+  }
+  if (inp.angles.concat(inp.dists).some(v => v === '' || isNaN(parseFloat(v)))) throw new Error('فيه زاوية أو مسافة ناقصة');
+  return inp;
+}
+function dl(name, text, mime) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; a.click(); }
+function run() {
+  try { const inp = collect(); last = { inp, res: TraverseEngine.adjust(inp) }; show(); }
+  catch (e) { $('out').innerHTML = '<div class="card bad">⚠ ' + esc(e.message) + '</div>'; }
+}
+function show() {
+  const { inp, res } = last, which = $('m') ? $('m').value : 'bowditch', pack = TraverseReport.build(inp, res, which), f = (x, p = 3) => x.toFixed(p);
+  const a = res.angular, l = res.linear, ls = res.ls;
+  let h = '<div class="card"><select id="m" onchange="show()"><option value="bowditch">التوزيع: Bowditch</option><option value="ls">التوزيع: المربعات الصغرى</option></select><div style="margin-top:8px;line-height:1.9">';
+  if (res.type !== 'open') h += `الخطأ الزاوي: <b class="${a.ok ? 'ok' : 'bad'}">${f(a.misclosureSec, 1)}″</b> (المسموح ${f(a.toleranceSec, 1)}″ ${a.ok ? '✓' : '✗'})<br>الخطأ الطولي: <b>${f(l.misclosure)} م</b> — الدقة <b>1:${l.ratio}</b><br>`;
+  else h += 'ترافيرس مفتوح: لا يوجد تقفيل.<br>';
+  h += `المحيط: ${f(res.perimeter, 2)} م — LS: σ₀=${ls.sigma0 ? f(ls.sigma0, 2) : '-'} ، درجات الحرية ${ls.dof}</div></div>`;
+  h += '<div class="card"><b>الإحداثيات قبل وبعد التعديل</b><div class="w"><table><tr><th>#</th><th>النقطة</th><th>E قبل</th><th>N قبل</th><th>E بعد</th><th>N بعد</th><th>ΔE مم</th><th>ΔN مم</th></tr>' +
+    pack.rows.map(r => `<tr${r.note === 'ثابتة' ? ' style="background:#fff8e133"' : ''}><td>${r.no}</td><td>${esc(r.name)}</td><td>${f(r.bE)}</td><td>${f(r.bN)}</td><td>${f(r.aE)}</td><td>${f(r.aN)}</td><td>${f(r.dE, 1)}</td><td>${f(r.dN, 1)}</td></tr>`).join('') + '</table></div></div>';
+  h += '<details class="card"><summary>مقارنة Bowditch ↔ المربعات الصغرى</summary><div class="w"><table><tr><th>النقطة</th><th>ΔE مم</th><th>ΔN مم</th><th>الفرق مم</th><th>σE</th><th>σN</th></tr>' +
+    res.compare.map((c, i) => `<tr><td>${esc(c.name)}</td><td>${f(c.dE_mm, 1)}</td><td>${f(c.dN_mm, 1)}</td><td>${f(c.d_mm, 1)}</td><td>${f(ls.stations[i].sE_mm, 1)}</td><td>${f(ls.stations[i].sN_mm, 1)}</td></tr>`).join('') + '</table></div></details>';
+  h += '<div class="card"><div class="w">' + TraverseReport.sheetSVG(pack, 'لوحة تقفيل الترافيرس').replace(/ width="\d+" height="\d+"/, ' style="width:100%;min-width:560px;height:auto"') + '</div><div class="g g2" style="margin-top:8px"><button class="s" onclick="dl(\'table.csv\',TraverseReport.toCSV(TraverseReport.build(last.inp,last.res,$(\'m\').value).rows),\'text/csv\')">تصدير الجدول CSV</button><button class="s" onclick="dl(\'sheet.svg\',TraverseReport.sheetSVG(TraverseReport.build(last.inp,last.res,$(\'m\').value),\'لوحة تقفيل الترافيرس\'),\'image/svg+xml\')">حفظ اللوحة SVG</button></div></div>';
+  const keep = $('m') ? $('m').value : 'bowditch'; $('out').innerHTML = h; $('m').value = keep;
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setType(b.dataset.t));
+$('add').onclick = () => addRow(); $('del').onclick = () => { if (tb.rows.length) { tb.deleteRow(-1); refresh(); } };
+$('clr').onclick = () => { tb.innerHTML = ''; $('out').innerHTML = ''; };
+$('smp').onclick = () => load(type); $('run').onclick = run;
+$('imp').onchange = async e => {
+  const t = await e.target.files[0].text(); tb.innerHTML = '';
+  t.split(/\r?\n/).forEach(l => { const c = l.split(/[,;\t]/).map(s => s.trim()); if (c.length >= 2 && /^-?\d+(\.\d+)?$/.test(c[1])) addRow(c[0], c[1], c[2] || ''); });
+  e.target.value = '';
+};
+load('loop');
+</script>
+</body>
+</html>
