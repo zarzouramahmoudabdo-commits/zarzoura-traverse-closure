@@ -20,11 +20,12 @@
     const old = document.getElementById('inbox'); if (old) old.remove();
     const c = document.createElement('div'); c.className = 'card'; c.id = 'inbox';
     if (!pts.length) { c.innerHTML = '<b>📥 ' + esc(name) + '</b><div class="bad">مفيش نقط اتعرفت في الملف (المدعوم: SDR، أو CSV بالشكل الاسم,E,N,Z)</div>'; $('out').before(c); return; }
+    const cnt = {}; pts.forEach(p => { cnt[p.name] = (cnt[p.name] || 0) + 1; });
     const sel = [];
     c.innerHTML = '<b>📥 ' + esc(name) + '</b> — ' + pts.length + ' نقطة (' + kind + ')<div class="h">اضغط على النقط بالترتيب اللي عايزه في الترافيرس</div>' +
       (kind === 'CSV' ? '<label><input type="checkbox" id="ibs" style="width:auto"> الأعمدة بترتيب الاسم,N,E,Z (بدل E,N)</label>' : '') +
-      '<input id="ibf" placeholder="بحث بالاسم" style="margin:6px 0"><div class="w" style="max-height:260px;overflow:auto"><table id="ibt"><tr><th>ترتيب</th><th>النقطة</th><th>E</th><th>N</th><th>Z</th></tr>' +
-      pts.map((p, i) => '<tr data-i="' + i + '"><td class="o"></td><td>' + esc(p.name) + '</td><td>' + p.E + '</td><td>' + p.N + '</td><td>' + (isNaN(p.Z) ? '' : p.Z) + '</td></tr>').join('') +
+      '<input id="ibf" placeholder="بحث بالاسم" style="margin:6px 0"><div class="w" style="max-height:260px;overflow:auto"><table id="ibt"><tr><th>ترتيب</th><th>النقطة</th><th>سجل</th><th>E</th><th>N</th><th>Z</th></tr>' +
+      pts.map((p, i) => '<tr data-i="' + i + '"><td class="o"></td><td>' + esc(p.name) + (cnt[p.name] > 1 ? ' ⚠ مكررة' : '') + '</td><td>' + (i + 1) + '</td><td>' + p.E + '</td><td>' + p.N + '</td><td>' + (isNaN(p.Z) ? '' : p.Z) + '</td></tr>').join('') +
       '</table></div><div class="g g3" style="margin-top:6px"><button class="s" id="ib2">مسح التحديد</button><button class="s" id="ib4">إغلاق</button><button id="ib3">إضافة للجدول</button></div>';
     $('out').before(c);
     const paint = () => c.querySelectorAll('#ibt tr[data-i]').forEach(tr => { const k = sel.indexOf(+tr.dataset.i); tr.querySelector('.o').textContent = k < 0 ? '' : k + 1; tr.style.background = k < 0 ? '' : '#1565c033'; });
