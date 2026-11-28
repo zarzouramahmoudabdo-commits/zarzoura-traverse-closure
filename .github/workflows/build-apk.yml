@@ -15,12 +15,21 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: npm install
-      - run: npx cap add android
-      - run: node make-icons.js
-      - run: npx @capacitor/assets generate --android --iconBackgroundColor '#0b3d91' --iconBackgroundColorDark '#0b3d91'
-      - run: npx cap sync android
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Install
+        run: npm install
+      - name: Add Android
+        run: npx cap add android
+      - name: Generate icons
+        run: |
+          node make-icons.js
+          npx @capacitor/assets generate --android --iconBackgroundColor '#0b3d91' --iconBackgroundColorDark '#0b3d91'
+          ls android/app/src/main/res/mipmap-xxxhdpi
+      - name: Stamp build
+        run: echo "{\"sha\":\"$GITHUB_SHA\"}" > www/build.json
+      - name: Sync
+        run: npx cap sync android
+      - name: Build APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: Traverse-Pro-APK

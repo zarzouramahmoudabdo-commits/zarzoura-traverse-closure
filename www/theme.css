@@ -8,3 +8,7 @@ button{border-radius:10px;font-weight:bold}button:active{transform:scale(.97)}
 .tabs button.on{box-shadow:0 2px 8px #1565c066}
 th{background:#1565c022}
 summary{cursor:pointer;font-weight:bold}
+.top button{width:auto;margin-inline-start:auto;background:#ffffff33;padding:8px 12px;font-size:20px;border-radius:12px}
+.nav{display:flex;gap:6px;margin:8px 0}.nav a{flex:1;text-align:center;padding:9px;border:1px solid var(--b);border-radius:10px;text-decoration:none;color:var(--t);background:var(--c)}
+.nav a.on{background:var(--p);color:#fff;border-color:var(--p);font-weight:bold}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;display:none;z-index:9;max-width:90%;text-align:center}

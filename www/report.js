@@ -76,7 +76,7 @@
       [r.no, r.name, r.bE.toFixed(3), r.bN.toFixed(3), r.aE.toFixed(3), r.aN.toFixed(3), r.dE.toFixed(1), r.dN.toFixed(1)].forEach((v, i) => { t += cell(i, y, v, i < 2); });
     });
     const Ht = H + rh * (rows.length + 1) + 20;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Ht}" width="${W}" height="${Ht}" font-family="Arial, Tahoma, sans-serif"><rect width="${W}" height="${Ht}" fill="#fff"/>${head}<rect x="20" y="85" width="860" height="${H - 95}" fill="none" stroke="#b0bec5"/>${o}${t}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Ht}" width="${W}" height="${Ht}" font-family="Arial, Tahoma, sans-serif" direction="ltr"><rect width="${W}" height="${Ht}" fill="#fff"/>${head}<rect x="20" y="85" width="860" height="${H - 95}" fill="none" stroke="#b0bec5"/>${o}${t}</svg>`;
   }
   const API = { build, toCSV, sheetSVG, observed };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else g.TraverseReport = API;

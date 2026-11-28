@@ -24,15 +24,15 @@ td input{padding:5px;min-width:80px;direction:ltr;text-align:center}
 <link rel="stylesheet" href="theme.css">
 </head>
 <body>
-<header class="top"><img src="icon.svg" alt=""><div><b>Traverse Pro</b><span>تقفيل الثوابت بالإحداثيات</span></div></header>
-<div class="h"><a href="angles.html">إدخال زوايا وأطوال بدل الإحداثيات ←</a></div>
+<header class="top"><img src="icon.svg" alt=""><div><b>Traverse Pro</b><span>تقفيل الثوابت بالإحداثيات</span><span id="ver" style="opacity:.7"></span></div><button id="upd" title="تحديث من GitHub">🔄</button></header><nav class="nav"><a class="on" href="index.html">📍 إحداثيات</a><a href="angles.html">📐 زوايا وأطوال</a></nav>
+
 <div class="card"><div class="tabs" id="tabs"><button data-t="loop">مقفول</button><button data-t="connecting">مربوط بين نقطتين</button></div>
 <div class="h" id="hint" style="margin-top:6px"></div></div>
 <div class="card" id="endc"><b>النقطة النهائية المعلومة</b>
 <div class="g g3"><div><label>E</label><input id="eE" type="number" step="any" inputmode="decimal"></div><div><label>N</label><input id="eN" type="number" step="any" inputmode="decimal"></div><div><label>Z (اختياري)</label><input id="eZ" type="number" step="any" inputmode="decimal"></div></div></div>
 <div class="card"><div class="w"><table id="rows"><thead><tr><th>#</th><th>النقطة</th><th>E</th><th>N</th><th>Z (اختياري)</th></tr></thead><tbody></tbody></table></div>
 <div class="g g3" style="margin-top:8px"><button class="s" id="add">+ نقطة</button><button class="s" id="del">− نقطة</button><button class="s" id="clr">مسح</button></div>
-<div class="g g2" style="margin-top:6px"><button class="s" id="smp">مثال جاهز</button><button class="s" onclick="document.getElementById('imp').click()">استيراد CSV</button></div>
+<div class="g g3" style="margin-top:6px"><button class="s" id="cls">↩ صف إقفال</button><button class="s" id="smp">مثال جاهز</button><button class="s" onclick="document.getElementById('imp').click()">استيراد CSV</button></div>
 <input type="file" id="imp" accept=".csv,.txt" hidden>
 <select id="meth" style="margin-top:8px"><option value="bowditch">التوزيع: Bowditch (بنسبة الأطوال)</option><option value="rs">التوزيع: دوران + مقياس (للمربوط)</option></select>
 <button id="run" style="margin-top:8px;padding:12px">احسب</button></div>
@@ -48,7 +48,7 @@ const SAMPLES = {
   connecting: { end: [790, 640, 100], rows: [['T1',500,500,100],['T2',560.002,540.003,100.215],['T3',640.002,560.003,100.51],['T4',699.999,619.999,100.32],['T5',790.006,640.008,100.006]] }
 };
 const HINTS = {
-  loop: 'اكتب النقاط بالترتيب. أول صف = النقطة الثابتة اللي بدأت بيها، وآخر صف = إحداثياتها لما رجعت لها (الإقفال). الخطأ بيتوزع على النقط اللي بينهم.',
+  loop: 'مثال مربع A-B-C-D: اكتب 5 صفوف: A ثم B ثم C ثم D ثم A تاني (إحداثيات A لما رجعت لها). آخر صف هو الإقفال، والخطأ بيتوزع على B وC وD.',
   connecting: 'أول صف = نقطة البداية المعلومة (ثابتة). آخر صف = إحداثيات آخر نقطة زي ما اتقاست، وإحداثياتها المعلومة تكتبها فوق.'
 };
 let type = 'loop', last = null;
@@ -83,7 +83,7 @@ function run() {
 }
 function show() {
   const p = last, l = p.meta.linear, z = p.hasZ, f = (x, d = 3) => x.toFixed(d);
-  let h = `<div class="card" style="line-height:1.9">الطريقة: <b>${p.meta.label}</b> — النقطة الأولى ثابتة<br>الخطأ الطولي: <b>${f(l.misclosure)} م</b> (E ${f(l.fE * 1000, 1)} مم ، N ${f(l.fN * 1000, 1)} مم)<br>الدقة: <b>1:${l.ratio}</b> — طول الترافيرس ${f(p.perimeter, 2)} م`;
+  let h = (p.warn ? '<div class="card bad" style="line-height:1.8">⚠ ' + p.warn + '</div>' : '') + `<div class="card" style="line-height:1.9">الطريقة: <b>${p.meta.label}</b> — النقطة الأولى ثابتة<br>الخطأ الطولي: <b>${f(l.misclosure)} م</b> (E ${f(l.fE * 1000, 1)} مم ، N ${f(l.fN * 1000, 1)} مم)<br>الدقة: <b>1:${l.ratio}</b> — طول الترافيرس ${f(p.perimeter, 2)} م`;
   if (z) h += `<br>خطأ المناسيب: <b>${f(p.fZmm, 1)} مم</b>`;
   if (p.extra) h += `<br>تصحيح الأزيموث: ${f(p.extra.rotSec, 1)}″ — المقياس: ${f(p.extra.scalePpm, 1)} ppm`;
   h += '</div><div class="card"><b>الإحداثيات قبل وبعد التعديل</b><div class="w"><table><tr><th>#</th><th>النقطة</th><th>E قبل</th><th>N قبل</th><th>E بعد</th><th>N بعد</th><th>ΔE مم</th><th>ΔN مم</th>' + (z ? '<th>Z قبل</th><th>Z بعد</th><th>ΔZ مم</th>' : '') + '</tr>' +
@@ -94,7 +94,7 @@ function show() {
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setType(b.dataset.t));
 $('add').onclick = () => addRow(); $('del').onclick = () => { if (tb.rows.length) { tb.deleteRow(-1); num(); } };
 $('clr').onclick = () => { tb.innerHTML = ''; $('out').innerHTML = ''; };
-$('smp').onclick = () => load(type); $('run').onclick = run;
+$('cls').onclick = () => { const r = tb.rows[0]; if (r) addRow(...[...r.querySelectorAll('input')].map(i => i.value)); }; $('smp').onclick = () => load(type); $('run').onclick = run;
 $('imp').onchange = async e => {
   const rows = TraverseCoord.parseCSV(await e.target.files[0].text()); tb.innerHTML = '';
   rows.forEach(r => addRow(r.name, r.E, r.N, isNaN(r.Z) ? '' : r.Z)); e.target.value = '';
@@ -102,5 +102,7 @@ $('imp').onchange = async e => {
 load('loop');
 </script>
 <script src="projects.js"></script>
+<script src="share.js"></script>
+<script src="update.js"></script>
 </body>
 </html>

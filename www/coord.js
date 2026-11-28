@@ -29,10 +29,16 @@
     for (let i = 0; i < cnt; i++) rows.push(mk(i + 1, nm(i), R[i], af[i], aZ(i), i === 0 || (type === 'connecting' && i === n - 1) ? 'ثابتة' : ''));
     if (type === 'loop') rows.push(mk(1, nm(0) + ' (إقفال)', R[n - 1], af[n - 1], aZ(n - 1), 'إقفال'));
     return {
-      rows, hasZ, perimeter: tot, extra, fZmm: hasZ ? fZ * 1000 : null,
+      rows, hasZ, perimeter: tot, extra, warn: warnMsg(R, lin, tot, type), fZmm: hasZ ? fZ * 1000 : null,
       meta: { type, method, angular: null, linear: { fE, fN, misclosure: lin, ratio: lin > 0 ? Math.round(tot / lin) : null },
         label: method === 'rs' && type === 'connecting' ? 'دوران + مقياس' : 'Bowditch' }
     };
+  }
+  function warnMsg(R, lin, tot, type) {
+    const n = R.length; let w = '';
+    if (n > 1 && R[n - 1].E === R[n - 2].E && R[n - 1].N === R[n - 2].N) w = 'آخر صفين ليهم نفس الإحداثيات — غالبًا نقطة ناقصة أو مكررة. ';
+    if (lin > 0.01 * tot) w += 'الخطأ كبير جدًا (' + lin.toFixed(2) + ' م من ' + tot.toFixed(1) + ' م). ' + (type === 'loop' ? 'في المقفول لازم آخر صف يكون إحداثيات النقطة الأولى لما رجعت لها (الإقفال)، مش نقطة جديدة.' : 'راجع إحداثيات النقطة النهائية المعلومة وآخر صف.');
+    return w;
   }
   function toCSV(p) {
     const z = p.hasZ, h = 'No,Name,E_before,N_before,E_after,N_after,dE_mm,dN_mm' + (z ? ',Z_before,Z_after,dZ_mm' : '');
