@@ -19,6 +19,10 @@ jobs:
         run: npm install
       - name: Add Android
         run: npx cap add android
+      - name: File handler (Open with / Share to)
+        run: |
+          cp native/*.java android/app/src/main/java/com/zarzoura/traverse/
+          node native/patch-manifest.js
       - name: Generate icons
         run: |
           node make-icons.js

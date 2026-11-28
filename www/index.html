@@ -32,8 +32,8 @@ td input{padding:5px;min-width:80px;direction:ltr;text-align:center}
 <div class="g g3"><div><label>E</label><input id="eE" type="number" step="any" inputmode="decimal"></div><div><label>N</label><input id="eN" type="number" step="any" inputmode="decimal"></div><div><label>Z (اختياري)</label><input id="eZ" type="number" step="any" inputmode="decimal"></div></div></div>
 <div class="card"><div class="w"><table id="rows"><thead><tr><th>#</th><th>النقطة</th><th>E</th><th>N</th><th>Z (اختياري)</th></tr></thead><tbody></tbody></table></div>
 <div class="g g3" style="margin-top:8px"><button class="s" id="add">+ نقطة</button><button class="s" id="del">− نقطة</button><button class="s" id="clr">مسح</button></div>
-<div class="g g3" style="margin-top:6px"><button class="s" id="cls">↩ صف إقفال</button><button class="s" id="smp">مثال جاهز</button><button class="s" onclick="document.getElementById('imp').click()">استيراد CSV</button></div>
-<input type="file" id="imp" accept=".csv,.txt" hidden>
+<div class="g g3" style="margin-top:6px"><button class="s" id="cls">↩ صف إقفال</button><button class="s" id="smp">مثال جاهز</button><button class="s" onclick="document.getElementById('imp').click()">استيراد SDR / CSV</button></div>
+<input type="file" id="imp" accept="*/*" hidden>
 <select id="meth" style="margin-top:8px"><option value="bowditch">التوزيع: Bowditch (بنسبة الأطوال)</option><option value="rs">التوزيع: دوران + مقياس (للمربوط)</option></select>
 <button id="run" style="margin-top:8px;padding:12px">احسب</button></div>
 <div id="out"></div>
@@ -104,5 +104,6 @@ load('loop');
 <script src="projects.js"></script>
 <script src="share.js"></script>
 <script src="update.js"></script>
+<script src="incoming.js"></script>
 </body>
 </html>
