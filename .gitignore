@@ -1,0 +1,13 @@
+node_modules/
+android/.gradle/
+android/build/
+android/app/build/
+.DS_Store
+node_modules/
+sheet.svg
+table.csv
+android/app/build/
+node_modules/
+sheet.svg
+table.csv
+android/app/build/

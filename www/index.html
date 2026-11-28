@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10243a">
+<title>Traverse Pro</title>
+<style>
+:root{
+  --bg:#091522;
+  --panel:#12263b;
+  --panel2:#19334c;
+  --line:#29445d;
+  --gold:#e4b65b;
+  --text:#edf4fa;
+  --muted:#9eb1c4;
+  --green:#35c58a;
+  --red:#ff7777;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Tahoma,sans-serif;
+}
+header{
+  padding:23px 18px;
+  background:linear-gradient(135deg,#102b45,#091522);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:48px;height:48px;border-radius:14px;
+  background:var(--gold);color:#14283b;
+  display:grid;place-items:center;
+  font-size:25px;font-weight:bold;
+}
+h1{font-size:22px;margin:0}
+.subtitle{color:var(--muted);font-size:12px;margin-top:6px}
+main{padding:16px;max-width:850px;margin:auto}
+.section-title{font-size:16px;margin:20px 0 12px;color:var(--gold)}
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:15px;
+  margin-bottom:13px;
+}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}
+input,select{
+  width:100%;padding:12px;
+  background:#091a2b;color:white;
+  border:1px solid var(--line);
+  border-radius:9px;font-size:15px;
+  outline:none;
+}
+input:focus,select:focus{border-color:var(--gold)}
+.field{margin-bottom:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{
+  border:0;border-radius:10px;padding:13px;
+  font-size:14px;font-weight:bold;cursor:pointer;
+}
+.primary{background:var(--gold);color:#14283b;width:100%}
+.secondary{background:var(--panel2);color:var(--text)}
+.station{
+  border:1px solid var(--line);
+  padding:12px;border-radius:12px;margin:10px 0;
+}
+.station h3{font-size:14px;margin:0 0 12px;color:var(--gold)}
+.station-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.results{display:none}
+.metric{
+  background:#091a2b;border-radius:10px;padding:12px;
+  margin-bottom:9px;
+}
+.metric small{display:block;color:var(--muted);margin-bottom:6px}
+.metric strong{font-size:18px;overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;direction:ltr}
+th,td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{color:var(--gold)}
+.good{color:var(--green)}
+.bad{color:var(--red)}
+.error{color:var(--red);font-size:13px;margin:10px 0}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+.hidden{display:none}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">
+  <div class="logo">TP</div>
+  <div>
+   <h1>TRAVERSE PRO</h1>
+   <div class="subtitle">Professional Surveying & Traverse Adjustment</div>
+  </div>
+ </div>
+</header>
+
+<main>
+ <div class="section-title">إعدادات الترافيرس | Traverse Setup</div>
+
+ <div class="card">
+  <div class="field">
+   <label>نوع الترافيرس | Traverse Type</label>
+   <select id="type" onchange="renderStations()">
+    <option value="loop">Closed Traverse</option>
+    <option value="connecting">Connecting Traverse</option>
+    <option value="open">Open Traverse</option>
+   </select>
+  </div>
+  <div class="field">
+   <label>عدد الأضلاع | Number of Legs</label>
+   <input id="count" type="number" min="2" max="50" value="4">
+  </div>
+  <button class="secondary" onclick="renderStations()">تحديث المحطات | Update Stations</button>
+ </div>
+
+ <div class="section-title">بيانات نقطة البداية | Start Point</div>
+ <div class="card">
+  <div class="grid">
+   <div class="field">
+    <label>Easting (E)</label>
+    <input id="startE" type="number" value="1000">
+   </div>
+   <div class="field">
+    <label>Northing (N)</label>
+    <input id="startN" type="number" value="1000">
+   </div>
+  </div>
+  <div class="field">
+   <label>Starting Azimuth (DDD.MMSS)</label>
+   <input id="azStart" value="90.0000">
+  </div>
+  <div class="field">
+   <label>Angle Format</label>
+   <select id="angleFormat">
+    <option value="dms">DDD.MMSS</option>
+    <option value="deg">Decimal Degrees</option>
+   </select>
+  </div>
+ </div>
+
+ <div id="endCard" class="card hidden">
+  <div class="section-title">نقطة النهاية | End Point</div>
+  <div class="grid">
+   <div class="field">
+    <label>End Easting</label>
+    <input id="endE" type="number" value="1200">
+   </div>
+   <div class="field">
+    <label>End Northing</label>
+    <input id="endN" type="number" value="1200">
+   </div>
+  </div>
+  <div class="field">
+   <label>End Azimuth (Connecting Only)</label>
+   <input id="azEnd" value="90.0000">
+  </div>
+ </div>
+
+ <div class="section-title">بيانات المحطات والأضلاع | Stations & Legs</div>
+ <div id="stations"></div>
+
+ <div class="card">
+  <div class="section-title">دقة الأجهزة | Instrument Precision</div>
+  <div class="grid">
+   <div class="field">
+    <label>Angle Sigma (Seconds)</label>
+    <input id="angSec" type="number" value="5" step="0.1">
+   </div>
+   <div class="field">
+    <label>Distance Sigma (mm)</label>
+    <input id="distMm" type="number" value="3" step="0.1">
+   </div>
+   <div class="field">
+    <label>Distance PPM</label>
+    <input id="distPpm" type="number" value="2" step="0.1">
+   </div>
+   <div class="field">
+    <label>Angular Tolerance K</label>
+    <input id="tolK" type="number" value="10" step="0.1">
+   </div>
+  </div>
+ </div>
+
+ <button class="primary" onclick="calculate()">CALCULATE TRAVERSE</button>
+ <div id="error" class="error"></div>
+
+ <div id="results" class="results">
+  <div class="section-title">نتائج الحساب | Adjustment Results</div>
+  <div id="summary" class="card"></div>
+
+  <div class="section-title">Bowditch Coordinates</div>
+  <div class="card table-wrap">
+   <table><thead><tr><th>Station</th><th>Easting</th><th>Northing</th></tr></thead><tbody id="bowTable"></tbody></table>
+  </div>
+
+  <div class="section-title">Least Squares Coordinates</div>
+  <div class="card table-wrap">
+   <table><thead><tr><th>Station</th><th>Easting</th><th>Northing</th><th>σE mm</th><th>σN mm</th></tr></thead><tbody id="lsTable"></tbody></table>
+  </div>
+
+  <div class="section-title">Comparison | المقارنة</div>
+  <div class="card table-wrap">
+   <table><thead><tr><th>Station</th><th>dE mm</th><th>dN mm</th><th>Total mm</th></tr></thead><tbody id="compareTable"></tbody></table>
+  </div>
+
+  <button class="secondary" onclick="window.print()">Print Report / حفظ PDF</button>
+ </div>
+</main>
+
+<footer>TRAVERSE PRO · Surveying Engineering Tools</footer>
+
+<script src="engine.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+function val(id){return $(id).value}
+function renderStations(){
+ const type=val('type'),m=Math.max(2,Math.min(50,Number(val('count'))||2));
+ $('count').value=m;
+ $('endCard').classList.toggle('hidden',type!=='connecting');
+ const count=type==='loop'?m:m+1;
+ let html='';
+ for(let i=0;i<count;i++){
+  html+=`<div class="station">
+   <h3>Station ${i+1}</h3>
+   <div class="station-grid">
+    <div><label>Station Name</label><input id="name${i}" value="P${i+1}"></div>
+    <div><label>Angle (DDD.MMSS)</label><input id="angle${i}" value="${type==='loop'?'90.0000':'90.0000'}"></div>
+    ${i<m?`<div style="grid-column:1/-1"><label>Distance to next station (m)</label><input id="dist${i}" type="number" step="0.001" value="100"></div>`:''}
+   </div>
+  </div>`;
+ }
+ $('stations').innerHTML=html;
+ $('results').style.display='none';
+ $('error').textContent='';
+}
+function calculate(){
+ $('error').textContent='';
+ try{
+  if(!window.TraverseEngine)throw Error('Engine not loaded');
+  const type=val('type'),m=Number(val('count'));
+  const count=type==='loop'?m:m+1;
+  const names=Array.from({length:count},(_,i)=>val('name'+i).trim());
+  const angles=Array.from({length:count},(_,i)=>val('angle'+i));
+  const dists=Array.from({length:m},(_,i)=>Number(val('dist'+i)));
+  if(names.some(x=>!x)||dists.some(x=>!Number.isFinite(x)||x<=0))throw Error('راجع أسماء المحطات والمسافات، يجب أن تكون المسافات أكبر من صفر');
+  const inp={
+   type,names,angles,dists,
+   azStart:val('azStart'),angleFormat:val('angleFormat'),
+   start:{E:Number(val('startE')),N:Number(val('startN'))},
+   sigma:{
+    angSec:Number(val('angSec')),distMm:Number(val('distMm')),
+    distPpm:Number(val('distPpm')),tolK:Number(val('tolK'))
+   }
+  };
+  if(type==='connecting'){
+   inp.end={E:Number(val('endE')),N:Number(val('endN'))};
+   inp.azEnd=val('azEnd');
+  }
+  const r=TraverseEngine.adjust(inp);
+  $('summary').innerHTML=`
+   <div class="metric"><small>Angular Misclosure</small><strong>${r.angular.misclosureSec.toFixed(2)}″</strong><div class="${r.angular.ok?'good':'bad'}">${r.angular.ok?'WITHIN TOLERANCE':'EXCEEDS TOLERANCE'} · Tolerance ${r.angular.toleranceSec.toFixed(2)}″</div></div>
+   <div class="metric"><small>Linear Misclosure</small><strong>${r.linear.misclosure.toFixed(4)} m</strong><div>Precision 1:${r.linear.ratio||'—'}</div></div>
+   <div class="metric"><small>Perimeter</small><strong>${r.perimeter.toFixed(3)} m</strong></div>
+   <div class="metric"><small>Least Squares Sigma 0</small><strong>${r.ls.sigma0===null?'—':r.ls.sigma0.toFixed(4)}</strong><div>Iterations: ${r.ls.iterations} · DOF: ${r.ls.dof}</div></div>`;
+  $('bowTable').innerHTML=r.bowditch.map(p=>`<tr><td>${escapeHTML(p.name)}</td><td>${p.E.toFixed(4)}</td><td>${p.N.toFixed(4)}</td></tr>`).join('');
+  $('lsTable').innerHTML=r.ls.stations.map(p=>`<tr><td>${escapeHTML(p.name)}</td><td>${p.E.toFixed(4)}</td><td>${p.N.toFixed(4)}</td><td>${p.sE_mm.toFixed(2)}</td><td>${p.sN_mm.toFixed(2)}</td></tr>`).join('');
+  $('compareTable').innerHTML=r.compare.map(p=>`<tr><td>${escapeHTML(p.name)}</td><td>${p.dE_mm.toFixed(2)}</td><td>${p.dN_mm.toFixed(2)}</td><td>${p.d_mm.toFixed(2)}</td></tr>`).join('');
+  $('results').style.display='block';
+  $('results').scrollIntoView({behavior:'smooth'});
+ }catch(e){$('error').textContent=e.message||String(e);$('results').style.display='none'}
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+renderStations();
+</script>
+<style>
+@media print{
+ body{background:white;color:black}
+ header,.section-title,button,#stations,.card:not(#summary){break-inside:avoid}
+ .results{display:block!important}
+ .card,.metric{background:white;color:black;border:1px solid #aaa}
+ th{color:black}
+}
+</style>
+</body>
+</html>
